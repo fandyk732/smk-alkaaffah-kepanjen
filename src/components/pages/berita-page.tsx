@@ -43,30 +43,14 @@ const stripHtml = (htmlString: string) => {
     .trim();
 };
 
-function getPaginationRange(currentPage: number, totalPages: number): (number | "...")[] {
-  if (totalPages <= 5) {
+// Hanya ambil halaman aktif dan tetangga terdekat (misal: 3, 4, 5)
+function getNearbyPages(currentPage: number, totalPages: number): number[] {
+  if (totalPages <= 3) {
     return Array.from({ length: totalPages }, (_, i) => i + 1);
   }
-
-  const pages: (number | "...")[] = [1];
-
-  if (currentPage > 3) {
-    pages.push("...");
-  }
-
-  const start = Math.max(2, currentPage - 1);
-  const end = Math.min(totalPages - 1, currentPage + 1);
-
-  for (let i = start; i <= end; i++) {
-    pages.push(i);
-  }
-
-  if (currentPage < totalPages - 2) {
-    pages.push("...");
-  }
-
-  pages.push(totalPages);
-  return pages;
+  if (currentPage === 1) return [1, 2, 3];
+  if (currentPage === totalPages) return [totalPages - 2, totalPages - 1, totalPages];
+  return [currentPage - 1, currentPage, currentPage + 1];
 }
 
 function BeritaContent() {
@@ -78,6 +62,7 @@ function BeritaContent() {
   const [q, setQ] = useState("");
   const [cat, setCat] = useState("Semua");
   const [page, setPage] = useState(pageParam);
+  const [jumpInput, setJumpInput] = useState("");
 
   const [daftarBerita, setDaftarBerita] = useState<Berita[]>([]);
   const [loading, setLoading] = useState(true);
@@ -119,13 +104,24 @@ function BeritaContent() {
   }, [q, cat, daftarBerita]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
-  const items = filtered.slice((page - 1) * PER_PAGE, page * PER_PAGE);
+  const safePage = Math.min(Math.max(1, page), totalPages);
+  const items = filtered.slice((safePage - 1) * PER_PAGE, safePage * PER_PAGE);
 
   const handlePageChange = (newPage: number, shouldScrollTop = true) => {
-    setPage(newPage);
-    router.push(`/berita?page=${newPage}`, { scroll: false });
+    const clampedPage = Math.min(Math.max(1, newPage), totalPages);
+    setPage(clampedPage);
+    setJumpInput("");
+    router.push(`/berita?page=${clampedPage}`, { scroll: false });
     if (shouldScrollTop && typeof window !== "undefined") {
       window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+  };
+
+  const handleJumpSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    const target = parseInt(jumpInput, 10);
+    if (!Number.isNaN(target)) {
+      handlePageChange(target);
     }
   };
 
@@ -218,56 +214,80 @@ function BeritaContent() {
         </div>
       )}
 
-      {/* Pagination Controls */}
+      {/* Pagination Controls: Prev/Next + Halaman Terdekat + Input Lompat Halaman */}
       {!loading && totalPages > 1 && (
         <nav
           aria-label="Navigasi halaman berita"
-          className="mt-10 flex items-center justify-center gap-1.5 sm:gap-2"
+          className="mt-10 flex flex-col sm:flex-row items-center justify-center gap-3 sm:gap-4"
         >
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-9 w-9 shrink-0 rounded-xl"
-            disabled={page <= 1}
-            onClick={() => handlePageChange(page - 1)}
-            aria-label="Halaman sebelumnya"
-          >
-            <ChevronLeft className="h-4 w-4" />
-          </Button>
+          {/* Tombol Prev, Halaman Terdekat, dan Next */}
+          <div className="flex items-center gap-1.5">
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 shrink-0 rounded-full"
+              disabled={safePage <= 1}
+              onClick={() => handlePageChange(safePage - 1)}
+              aria-label="Halaman sebelumnya"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </Button>
 
-          {getPaginationRange(page, totalPages).map((item, idx) =>
-            item === "..." ? (
-              <span
-                key={`ellipsis-${idx}`}
-                className="flex h-9 w-7 shrink-0 items-center justify-center text-sm text-muted-foreground select-none"
-              >
-                …
-              </span>
-            ) : (
+            {getNearbyPages(safePage, totalPages).map((item) => (
               <Button
                 key={item}
-                variant={page === item ? "default" : "outline"}
+                variant={safePage === item ? "default" : "outline"}
                 size="icon"
-                className="h-9 w-9 shrink-0 rounded-xl font-semibold"
+                className="h-9 w-9 shrink-0 rounded-full font-semibold"
                 onClick={() => handlePageChange(item)}
                 aria-label={`Halaman ${item}`}
-                aria-current={page === item ? "page" : undefined}
+                aria-current={safePage === item ? "page" : undefined}
               >
                 {item}
               </Button>
-            )
-          )}
+            ))}
 
-          <Button
-            variant="outline"
-            size="icon"
-            className="h-9 w-9 shrink-0 rounded-xl"
-            disabled={page >= totalPages}
-            onClick={() => handlePageChange(page + 1)}
-            aria-label="Halaman berikutnya"
-          >
-            <ChevronRight className="h-4 w-4" />
-          </Button>
+            <Button
+              variant="outline"
+              size="icon"
+              className="h-9 w-9 shrink-0 rounded-full"
+              disabled={safePage >= totalPages}
+              onClick={() => handlePageChange(safePage + 1)}
+              aria-label="Halaman berikutnya"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </Button>
+          </div>
+
+          {/* Field Kosong untuk Lompat ke Halaman Tertentu */}
+          <form onSubmit={handleJumpSubmit} className="flex items-center gap-2 text-sm">
+            <label htmlFor="jump-page" className="text-muted-foreground whitespace-nowrap">
+              Ke hal:
+            </label>
+            <Input
+              id="jump-page"
+              type="text"
+              inputMode="numeric"
+              pattern="[0-9]*"
+              value={jumpInput}
+              onChange={(e) => setJumpInput(e.target.value.replace(/\D/g, ""))}
+              placeholder={`${safePage}`}
+              aria-label={`Masukkan nomor halaman antara 1 sampai ${totalPages}`}
+              className="h-9 w-14 rounded-xl text-center px-2 font-medium"
+            />
+            <span className="text-muted-foreground whitespace-nowrap">
+              / {totalPages}
+            </span>
+            <Button
+              type="submit"
+              variant="secondary"
+              size="sm"
+              disabled={!jumpInput}
+              className="h-9 rounded-xl px-3 font-semibold"
+            >
+              Go
+            </Button>
+          </form>
         </nav>
       )}
     </>
