@@ -23,7 +23,14 @@ interface NavItem {
 
 const mainNavItems: NavItem[] = [
   { label: "Beranda", to: "/" },
-  { label: "Profil", to: "/profil" },
+  {
+    label: "Profil",
+    to: "/profil",
+    subItems: [
+      { label: "Profil Sekolah", to: "/profil" },
+      { label: "Presentasi Sosialisasi", to: "/presentasi" },
+    ],
+  },
   {
     label: "Program",
     to: "/program",
