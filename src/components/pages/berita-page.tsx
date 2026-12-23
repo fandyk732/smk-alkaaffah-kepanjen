@@ -171,14 +171,14 @@ function BeritaContent() {
         <p className="py-20 text-center text-muted-foreground">Tidak ada berita yang cocok.</p>
       ) : (
         /* Grid Berita Utama */
-        <div className="mt-10 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
+        <div className="mt-10 grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
           {items.map((n, i) => (
-            <Reveal key={n.slug} delay={i * 0.06}>
+            <Reveal key={n.slug} delay={i * 0.06} className="h-full w-full min-w-0">
               <Link
                 href={`/berita/${n.slug}`}
-                className="group block h-full overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-elegant flex flex-col"
+                className="group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-elegant"
               >
-                <div className="relative aspect-video w-full overflow-hidden bg-slate-100 dark:bg-slate-800 shrink-0">
+                <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800">
                   <img
                     src={n.gambar}
                     alt={n.judul}
@@ -192,18 +192,20 @@ function BeritaContent() {
                   />
                 </div>
 
-                <div className="p-5 flex flex-col justify-between grow">
-                  <div>
-                    <div className="flex justify-between items-center text-xs font-semibold text-primary">
-                      <span>{n.kategori}</span>
-                      <span className="text-muted-foreground font-normal">{n.tanggal}</span>
+                <div className="flex min-w-0 grow flex-col justify-between p-5">
+                  <div className="min-w-0">
+                    <div className="flex items-center justify-between gap-2 text-xs font-semibold text-primary">
+                      <span className="truncate">{n.kategori}</span>
+                      <span className="shrink-0 font-normal text-muted-foreground">
+                        {n.tanggal}
+                      </span>
                     </div>
 
-                    <h3 className="mt-2 font-bold leading-snug group-hover:text-primary line-clamp-2 break-words [word-break:normal] [overflow-wrap:anywhere]">
+                    <h3 className="mt-2 line-clamp-2 break-words font-bold leading-snug group-hover:text-primary [overflow-wrap:anywhere]">
                       {n.judul}
                     </h3>
 
-                    <p className="mt-2 line-clamp-2 text-sm text-muted-foreground break-words [word-break:normal] [overflow-wrap:anywhere]">
+                    <p className="mt-2 line-clamp-2 break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">
                       {stripHtml(n.konten)}
                     </p>
                   </div>
