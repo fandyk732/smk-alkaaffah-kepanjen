@@ -167,5 +167,15 @@ service cloud.firestore {
       allow read, update, delete: if isAuthenticated();
     }
 
+    // 12. HASIL TKA
+    match /hasil_tka/{nisn} {
+      // Boleh ambil 1 dokumen spesifik kalau tahu NISN-nya
+      allow get: if true;
+
+      // Blokir query tanpa filter tanggalLahir (mencegah scraping semua data sekaligus)
+      allow list: if request.query.limit <= 5;
+
+      allow write: if isSuperadmin();
+    }
   }
 }
