@@ -219,21 +219,20 @@ export default function HasilTKAPage() {
 
           <form onSubmit={handleSearch} className="space-y-3">
             {/* Honeypot anti-bot (tersembunyi dari user asli) */}
-            <div
-              aria-hidden="true"
-              className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
-            >
-              <label htmlFor="website_url">Website</label>
-              <input
-                id="website_url"
-                name="website_url"
-                type="text"
-                tabIndex={-1}
-                autoComplete="off"
-                value={website}
-                onChange={(e) => setWebsite(e.target.value)}
-              />
-            </div>
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute -left-[9999px] h-0 w-0 overflow-hidden opacity-0"
+              >
+                <label htmlFor="website_url">Website</label>
+                <input
+                  id="website_url"
+                  type="text"
+                  tabIndex={-1}
+                  autoComplete="off"
+                  value={website}
+                  onChange={(e) => setWebsite(e.target.value)}
+                />
+              </div>
 
             {mode === "nisn" ? (
               <div className="flex flex-col sm:flex-row gap-3">
