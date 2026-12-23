@@ -87,19 +87,16 @@ export function MediaRenderer({ embed }: MediaRendererProps) {
             style={{ maxWidth: isLandscape ? "540px" : "360px" }}
           >
             {igEmbedUrl && (
-              <div className="w-full overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
+               <div className="w-full overflow-hidden rounded-2xl border border-border bg-white shadow-sm">
                 <iframe
                   src={igEmbedUrl}
                   title="Postingan Instagram"
                   loading="lazy"
                   allow="encrypted-media; picture-in-picture"
                   allowFullScreen
-                  style={{
-                    width: "100%",
-                    height: isLandscape ? "380px" : "640px",
-                    border: 0,
-                    backgroundColor: "#ffffff",
-                  }}
+                  className={`w-full border-0 bg-white ${
+                    isLandscape ? "aspect-video" : "aspect-[4/5] min-h-[700px]"
+                  }`}
                 />
               </div>
             )}
