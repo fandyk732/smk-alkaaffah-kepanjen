@@ -13,10 +13,10 @@ interface Props {
 
 export function HomeNewsSection({ berita, loading }: Props) {
   return (
-    <section className="container-page py-16 border-t border-muted/30">
+    <section className="container-page overflow-hidden py-16 border-t border-muted/30">
       <div className="flex items-end justify-between gap-4">
         <SectionHeading align="left" eyebrow="Berita Terbaru" title="Kabar & kegiatan sekolah" />
-        <Button asChild variant="ghost" className="hidden sm:inline-flex">
+        <Button asChild variant="ghost" className="hidden sm:inline-flex shrink-0">
           <Link href="/berita">
             Semua berita <ArrowRight className="ml-1 h-4 w-4" />
           </Link>
@@ -30,18 +30,19 @@ export function HomeNewsSection({ berita, loading }: Props) {
       ) : berita.length === 0 ? (
         <p className="py-20 text-center text-muted-foreground">Belum ada berita yang diterbitkan.</p>
       ) : (
-        <div className="mt-10 grid gap-6 md:grid-cols-3">
+        <div className="mt-10 grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-3">
           {berita.map((n, i) => (
-            <Reveal key={n.slug || n.id} delay={i * 0.08}>
+            <Reveal key={n.slug || n.id} delay={i * 0.08} className="h-full w-full min-w-0">
               <Link
                 href={`/berita/${n.slug}`}
-                className="group block h-full overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-elegant"
+                className="group flex h-full w-full min-w-0 flex-col overflow-hidden rounded-2xl border bg-card transition-shadow hover:shadow-elegant"
               >
-                <div className="aspect-video overflow-hidden bg-slate-100 dark:bg-slate-800">
+                <div className="relative aspect-video w-full shrink-0 overflow-hidden bg-slate-100 dark:bg-slate-800">
                   <img
                     src={n.gambar}
                     alt={n.judul}
                     loading="lazy"
+                    decoding="async"
                     className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105"
                     onError={(e) => {
                       (e.target as HTMLImageElement).src =
@@ -49,15 +50,15 @@ export function HomeNewsSection({ berita, loading }: Props) {
                     }}
                   />
                 </div>
-                <div className="p-5">
-                  <div className="flex justify-between items-center text-xs font-semibold text-primary">
-                    <span>{n.kategori}</span>
-                    <span className="text-muted-foreground font-normal">{n.tanggal}</span>
+                <div className="flex min-w-0 grow flex-col p-5">
+                  <div className="flex items-center justify-between gap-2 text-xs font-semibold text-primary">
+                    <span className="truncate">{n.kategori}</span>
+                    <span className="shrink-0 text-muted-foreground font-normal">{n.tanggal}</span>
                   </div>
-                  <h3 className="mt-2 font-bold leading-snug group-hover:text-primary line-clamp-2">
+                  <h3 className="mt-2 line-clamp-2 break-words font-bold leading-snug group-hover:text-primary [overflow-wrap:anywhere]">
                     {n.judul}
                   </h3>
-                  <p className="mt-2 line-clamp-2 text-sm text-muted-foreground">
+                  <p className="mt-2 line-clamp-2 break-words text-sm text-muted-foreground [overflow-wrap:anywhere]">
                     {stripHtml(n.konten)}
                   </p>
                 </div>
