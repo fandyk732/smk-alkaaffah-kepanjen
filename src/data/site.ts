@@ -5,14 +5,14 @@ export const school = {
   description:
     "Membekali siswa dengan kompetensi dan keterampilan untuk berkarya, menciptakan peluang, dan mandiri sejak di bangku sekolah.",
   address: "Jl. Semeru Nomor 18a Dilem, Kepanjen, Kabupaten Malang, Jawa Timur",
-  phone: "081-3333-28174",
-  whatsapp: "6281333328174",
-  email: "smkalkaaffahkpj@gmail.com",
+  phone: "0812-2334-3331",
+  whatsapp: "6281223343331",
+  email: "info@smkalkaaffah.sch.id",
   maps: "https://www.google.com/maps?q=@-8.117560147253995, 112.57358442882493&output=embed",
   socials: {
     instagram: "https://www.instagram.com/smkalkaaffah/",
-    facebook: "https://www.facebook.com/smkalkaaffah",
-    tiktok: "https://www.tiktok.com/@smkalkaaffah",
+    facebook: "https://www.facebook.com/profile.php?id=61593911072325&mibextid=rS40aB7S9Ucbxw6v",
+    tiktok: "https://www.tiktok.com/@smkalkaaffahkpj",
   },
 };
 
