@@ -29,7 +29,10 @@ export const metadata: Metadata = {
 export default function PresentasiPage() {
   return (
     <main className="min-h-screen pt-20 pb-16 sm:pt-24">
-      <PresentasiViewer gammaUrl="https://presentasi-smk-al-kaaffa-pr78ldb.gamma.site/" />
+      <PresentasiViewer
+        gammaUrl="https://presentasi-smk-al-kaaffa-pr78ldb.gamma.site/"
+        pdfUrl="/docs/presentasi-smk-al-kaaffah.pdf"
+      />
     </main>
   );
 }

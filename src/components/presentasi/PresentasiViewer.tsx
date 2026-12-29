@@ -7,6 +7,7 @@ import {
   ExternalLink,
   Copy,
   Check,
+  Download,
   Presentation,
   GraduationCap,
   FileText,
@@ -15,9 +16,10 @@ import { Button } from "@/components/ui/button";
 
 interface PresentasiViewerProps {
   gammaUrl: string;
+  pdfUrl?: string; // Opsional, jadi tombol hanya muncul jika URL PDF disediakan
 }
 
-export function PresentasiViewer({ gammaUrl }: PresentasiViewerProps) {
+export function PresentasiViewer({ gammaUrl, pdfUrl }: PresentasiViewerProps) {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isLoaded, setIsLoaded] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -28,7 +30,9 @@ export function PresentasiViewer({ gammaUrl }: PresentasiViewerProps) {
 
     if (el.requestFullscreen) {
       el.requestFullscreen();
-    } else if ((el as unknown as { webkitRequestFullscreen?: () => void }).webkitRequestFullscreen) {
+    } else if (
+      (el as unknown as { webkitRequestFullscreen?: () => void }).webkitRequestFullscreen
+    ) {
       (el as unknown as { webkitRequestFullscreen: () => void }).webkitRequestFullscreen();
     }
   };
@@ -50,13 +54,13 @@ export function PresentasiViewer({ gammaUrl }: PresentasiViewerProps) {
   return (
     <section className="container-page mx-auto">
       {/* Header Ringkas & Toolbar Guru */}
-      <div className="flex flex-col gap-4 md:flex-row md:items-center md:justify-between mb-6">
+      <div className="mb-6 flex flex-col gap-4 md:flex-row md:items-center md:justify-between">
         <div>
-          <div className="inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary mb-2">
+          <div className="mb-2 inline-flex items-center gap-2 rounded-full bg-primary/10 px-3.5 py-1 text-xs font-semibold text-primary">
             <Presentation className="h-3.5 w-3.5" />
             <span>Media Sosialisasi SMP / MTs</span>
           </div>
-          <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">
             Presentasi Profil SMK Al Kaaffah
           </h1>
           <p className="mt-1 text-sm text-muted-foreground">
@@ -64,16 +68,30 @@ export function PresentasiViewer({ gammaUrl }: PresentasiViewerProps) {
           </p>
         </div>
 
-        {/* Tombol Aksi Cepat untuk Guru */}
+        {/* Tombol Aksi Cepat untuk Guru & Pengunjung */}
         <div className="flex flex-wrap items-center gap-2">
           <Button
             type="button"
             onClick={handleFullscreen}
-            className="bg-gradient-primary rounded-xl font-semibold shadow-sm"
+            className="rounded-xl bg-gradient-primary font-semibold shadow-sm"
           >
             <Maximize2 className="mr-2 h-4 w-4" />
             Layar Penuh
           </Button>
+
+          {pdfUrl && (
+            <Button asChild variant="outline" className="rounded-xl">
+              <a
+                href={pdfUrl}
+                download="Presentasi-Profil-SMK-Al-Kaaffah.pdf"
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Download className="mr-2 h-4 w-4" />
+                Unduh PDF
+              </a>
+            </Button>
+          )}
 
           <Button
             type="button"
@@ -106,10 +124,10 @@ export function PresentasiViewer({ gammaUrl }: PresentasiViewerProps) {
       {/* Container Frame Presentasi */}
       <div
         ref={containerRef}
-        className="relative w-full overflow-hidden rounded-2xl border bg-card shadow-elegant aspect-video min-h-[420px] sm:min-h-[540px] lg:min-h-[640px]"
+        className="relative aspect-video min-h-[420px] w-full overflow-hidden rounded-2xl border bg-card shadow-elegant sm:min-h-[540px] lg:min-h-[640px]"
       >
         {!isLoaded && (
-          <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-muted/60 z-10">
+          <div className="absolute inset-0 z-10 flex flex-col items-center justify-center gap-3 bg-muted/60">
             <div className="h-10 w-10 animate-spin rounded-full border-b-2 border-primary" />
             <p className="text-sm font-medium text-muted-foreground">
               Memuat slide presentasi...
@@ -128,8 +146,8 @@ export function PresentasiViewer({ gammaUrl }: PresentasiViewerProps) {
       </div>
 
       {/* Navigasi Pendukung Setelah Selesai Presentasi di Kelas */}
-      <div className="mt-6 flex flex-col sm:flex-row items-center justify-between gap-4 rounded-2xl border bg-card/60 p-4 sm:px-6">
-        <p className="text-sm text-muted-foreground text-center sm:text-left">
+      <div className="mt-6 flex flex-col items-center justify-between gap-4 rounded-2xl border bg-card/60 p-4 sm:flex-row sm:px-6">
+        <p className="text-center text-sm text-muted-foreground sm:text-left">
           Siswa SMP/MTs tertarik mendaftar atau ingin melihat detail jurusan?
         </p>
         <div className="flex flex-wrap items-center justify-center gap-2.5">
@@ -139,7 +157,7 @@ export function PresentasiViewer({ gammaUrl }: PresentasiViewerProps) {
               Lihat Semua Jurusan
             </Link>
           </Button>
-          <Button asChild size="sm" className="bg-gradient-primary rounded-xl font-semibold">
+          <Button asChild size="sm" className="rounded-xl bg-gradient-primary font-semibold">
             <Link href="/ppdb">
               <GraduationCap className="mr-1.5 h-4 w-4" />
               Pendaftaran SPMB
