@@ -43,6 +43,58 @@ const stripHtml = (htmlString: string) => {
     .trim();
 };
 
+// Hitung jarak perbedaan huruf (Levenshtein Distance) untuk deteksi typo
+function getLevenshteinDistance(a: string, b: string): number {
+  const dp: number[][] = Array.from({ length: a.length + 1 }, () => []);
+  for (let i = 0; i <= a.length; i++) dp[i][0] = i;
+  for (let j = 0; j <= b.length; j++) dp[0][j] = j;
+
+  for (let i = 1; i <= a.length; i++) {
+    for (let j = 1; j <= b.length; j++) {
+      const cost = a[i - 1] === b[j - 1] ? 0 : 1;
+      dp[i][j] = Math.min(
+        dp[i - 1][j] + 1,
+        dp[i][j - 1] + 1,
+        dp[i - 1][j - 1] + cost
+      );
+    }
+  }
+  return dp[a.length][b.length];
+}
+
+// Cari saran kata terdekat dari kamus kata berita
+function findSuggestion(query: string, dictionary: string[]): string | null {
+  const cleanQuery = query.trim().toLowerCase();
+  if (cleanQuery.length < 3) return null;
+
+  // Jika user mengetik beberapa kata, cek kata terakhir yang mungkin typo
+  const words = cleanQuery.split(/\s+/);
+  const lastWord = words[words.length - 1];
+  if (lastWord.length < 3) return null;
+
+  let bestMatch: string | null = null;
+  let bestDistance = Infinity;
+  // Toleransi: maksimal 1 huruf beda untuk kata pendek (3-4 huruf), 2 huruf untuk kata lebih panjang
+  const maxAllowedDist = lastWord.length <= 4 ? 1 : 2;
+
+  for (const dictWord of dictionary) {
+    if (dictWord === lastWord) return null;
+    if (Math.abs(dictWord.length - lastWord.length) > maxAllowedDist) continue;
+
+    const dist = getLevenshteinDistance(lastWord, dictWord);
+    if (dist > 0 && dist <= maxAllowedDist && dist < bestDistance) {
+      bestDistance = dist;
+      bestMatch = dictWord;
+    }
+  }
+
+  if (!bestMatch) return null;
+  if (words.length > 1) {
+    return [...words.slice(0, -1), bestMatch].join(" ");
+  }
+  return bestMatch;
+}
+
 // Hanya ambil halaman aktif dan tetangga terdekat (misal: 3, 4, 5)
 function getNearbyPages(currentPage: number, totalPages: number): number[] {
   if (totalPages <= 3) {
@@ -95,13 +147,40 @@ function BeritaContent() {
     ambilBerita();
   }, []);
 
+  // Bangun kamus kata unik dari seluruh judul & isi berita untuk fitur "Did you mean?"
+  const wordDictionary = useMemo(() => {
+    const words = new Set<string>();
+    daftarBerita.forEach((n) => {
+      const fullText = `${n.judul} ${stripHtml(n.konten)}`.toLowerCase();
+      fullText
+        .replace(/[^a-z0-9\s]/g, " ")
+        .split(/\s+/)
+        .forEach((w) => {
+          if (w.length >= 3) words.add(w);
+        });
+    });
+    return Array.from(words);
+  }, [daftarBerita]);
+
+  // Pencarian sekarang mengecek Judul + Isi Konten berita
   const filtered = useMemo(() => {
-    return daftarBerita.filter(
-      (n) =>
-        (cat === "Semua" || n.kategori === cat) &&
-        n.judul.toLowerCase().includes(q.toLowerCase())
-    );
+    const keyword = q.trim().toLowerCase();
+    return daftarBerita.filter((n) => {
+      const matchCat = cat === "Semua" || n.kategori === cat;
+      if (!matchCat) return false;
+      if (!keyword) return true;
+
+      const inTitle = n.judul.toLowerCase().includes(keyword);
+      const inContent = stripHtml(n.konten).toLowerCase().includes(keyword);
+      return inTitle || inContent;
+    });
   }, [q, cat, daftarBerita]);
+
+  // Munculkan saran jika hasil kosong dan ada kata yang mirip
+  const suggestion = useMemo(() => {
+    if (q.trim().length < 3 || filtered.length > 0) return null;
+    return findSuggestion(q, wordDictionary);
+  }, [q, filtered.length, wordDictionary]);
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PER_PAGE));
   const safePage = Math.min(Math.max(1, page), totalPages);
@@ -168,7 +247,27 @@ function BeritaContent() {
           <div className="animate-spin rounded-full h-10 w-10 border-b-2 border-primary"></div>
         </div>
       ) : items.length === 0 ? (
-        <p className="py-20 text-center text-muted-foreground">Tidak ada berita yang cocok.</p>
+        <div className="py-20 text-center">
+          <p className="text-muted-foreground">
+            Tidak ada berita yang cocok{q.trim() ? ` untuk "${q.trim()}"` : ""}.
+          </p>
+          {suggestion && (
+            <p className="mt-2 text-sm text-muted-foreground">
+              Apakah maksud Anda:{" "}
+              <button
+                type="button"
+                onClick={() => {
+                  setQ(suggestion);
+                  handlePageChange(1, false);
+                }}
+                className="font-semibold text-primary underline underline-offset-4 hover:text-primary/80"
+              >
+                {suggestion}
+              </button>
+              ?
+            </p>
+          )}
+        </div>
       ) : (
         /* Grid Berita Utama */
         <div className="mt-10 grid w-full min-w-0 grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-3">
